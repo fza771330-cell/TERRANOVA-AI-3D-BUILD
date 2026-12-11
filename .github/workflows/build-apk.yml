@@ -1,43 +1,32 @@
 
 name: Build NEXORA APK
 
-on:
-  workflow_dispatch:
-  push:
-    paths:
-      - '*.zip'
-
-permissions:
-  contents: read
+on: [push, workflow_dispatch]
 
 jobs:
-  build:
+  apk:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract ZIP
-        run: |
-          mkdir source
-          unzip -o ./*.zip -d source
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Extract NEXORA
+        run: unzip -q NEXORA-3D-APK-SOURCE-FIXED.zip -d project
 
       - name: Build APK
-        run: |
-          cd source
-          gradle --no-daemon assembleDebug
+        run: gradle -p project assembleDebug
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: NEXORA-APK
-          path: source/**/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+          name: NEXORA-3D-APK
+          path: project/app/build/outputs/apk/debug/app-debug.apk
           
